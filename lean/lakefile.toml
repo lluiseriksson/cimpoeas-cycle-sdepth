@@ -1,0 +1,18 @@
+name = "cimpoeas-cycle-sdepth"
+version = "0.1.0"
+defaultTargets = ["CimpoeasCycleSdepth", "AuditAxioms"]
+
+[[lean_lib]]
+name = "CimpoeasCycleSdepth"
+leanOptions = [
+  { name = "autoImplicit", value = false },
+  { name = "warningAsError", value = true }
+]
+
+[[lean_exe]]
+name = "AuditAxioms"
+root = "AuditAxioms"
+leanOptions = [
+  { name = "autoImplicit", value = false },
+  { name = "warningAsError", value = true }
+]

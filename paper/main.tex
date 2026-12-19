@@ -1,0 +1,538 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black,
+  pdftitle={Exact Stanley Depth of Edge Ideals of Cycles: Resolution of Cimpoeas Conjecture 1.12},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\sdepth}{sdepth}
+\DeclareMathOperator{\depth}{depth}
+\DeclareMathOperator{\hdepth}{hdepth}
+
+\title{\textbf{Exact Stanley Depth of Edge Ideals of Cycles:\\
+Complete Resolution of Cimpoea\c{s} Conjecture 1.12}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher\\
+\small \texttt{github.com/lluiseriksson/cimpoeas-cycle-sdepth}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $K$ be any field, $S = K[x_1, \dots, x_n]$, and $J_n = I(C_n) = (x_1 x_2, \dots, x_{n-1} x_n, x_n x_1)$ be the edge ideal of the $n$-cycle graph $C_n$. In 2015, Mircea Cimpoea\c{s} proved that $\sdepth_S(S/J_n) = \lceil (n-1)/3 \rceil$ for $n \equiv 0, 2 \pmod{3}$, established $\lceil (n-1)/3 \rceil \le \sdepth_S(S/J_n) \le \lceil n/3 \rceil$ for $n \equiv 1 \pmod{3}$, verified $\sdepth_S(S/J_4) = 1$, $\sdepth_S(S/J_7) = 2$, $\sdepth_S(S/J_{10}) = 4$, and $\sdepth_S(S/J_{13}) = 5$, and conjectured (Conjecture 1.12, \textit{Rom. J. Math. Comput. Sci.} 5(1), 2015, \texttt{arXiv:1411.0624v6}) that $\sdepth_S(S/J_n) = \lceil n/3 \rceil$ for all $n \ge 10$ with $n \equiv 1 \pmod{3}$. This conjecture remained open for over a decade, still cited as unresolved in Bordianu and Cimpoea\c{s} (\texttt{arXiv:2411.10844}, November 2024).
+
+We prove Conjecture 1.12 unconditionally for every $n = 3k + 1 \ge 10$ and over every field $K$ (characteristic-free). The proof constructs an explicit, recursive exact Boolean interval partition of the independence complex $\mathcal{I}(C_{3k+1})$ by establishing two sharp punctured-path theorems:
+\[
+  \sdepth\bigl(\mathcal{I}(P_{3k-2}) \setminus \{A_k\}\bigr) = k
+  \quad\text{and}\quad
+  \sdepth\bigl(\mathcal{I}(P_{3k}) \setminus \{B_k\}\bigr) = k + 1
+  \qquad (\forall k \ge 3),
+\]
+where $A_k = \{1, 4, \dots, 3k-2\}$ and $B_k = \{2, 5, \dots, 3k-1\}$ are the canonical punctured maximal independent sets. The cycle complex then splits cleanly as
+\[
+  \mathcal{I}(C_{3k+1}) = \bigl(\mathcal{I}(P_{3k}) \setminus \{B_k\}\bigr) \sqcup [B_k, B_k \cup \{3k+1\}] \sqcup \bigl(\{3k+1\} \cup (\mathcal{I}(P_{3k-2}) \setminus \{A_k\})^{+1}\bigr),
+\]
+yielding $\sdepth_S(S/J_{3k+1}) \ge k + 1$ for every field $K$. A direct maximal independent set argument using $\sigma_k = \{1, 4, \dots, 3k-2, 3k\}$ establishes $\sdepth_S(S/J_{3k+1}) \le k + 1$ for all (including non-squarefree) Stanley decompositions. As corollaries, we obtain a complete classification of $\sdepth_S(S/J_n)$ for all $n \ge 3$, prove that $S/J_{3k+1}$ exhibits a strict Stanley gap $\sdepth_S(S/J_{3k+1}) - \depth_S(S/J_{3k+1}) = 1$ for all $k \ge 3$, prove that $B_k$ is the unique maximal independent set of $P_{3k}$ of size at most $k$, and derive exact linear recurrences for the partition interval counts exhibiting exponential compression relative to $|\mathcal{I}(C_{3k+1})| = L_{3k+1}$.
+
+\textbf{Verification scope (explicit separation):} (a) The algebraic bridge from Boolean interval partitions to Stanley decompositions over any field $K$, the non-squarefree upper bound, the inductive steps for \c{S}tefan's theorem, Theorem A, Theorem B, and the Main Theorem, the uniqueness of $B_k$, and the interval-count recurrences are proved analytically in full in this paper. (b) Two explicit finite base partitions ($A_3$: $10$ intervals covering $33$ sets; $B_3$: $11$ intervals covering $88$ sets), the small path cases $P_0, \dots, P_3$, the $C_7$ alternating-sum check, and extended sanity checks ($k = 3, \dots, 7$ full enumerations, $S/J_{10}$ monomial direct-sum check up to degree $6$, $k \le 100$ witness checks, $\alpha$-vectors for $k \le 12$) are verified exactly in integer Python (\texttt{verify\_zero\_float.py}, AST zero-float $(0,0,0)$), with 50-digit \texttt{mpmath} root cross-checks (\texttt{hp\_check.py}) and \texttt{pytest -W error}. (c) A pure-\texttt{Init} Lean 4.36.0 module (\texttt{CimpoeasCycleSdepth.lean}, \texttt{warningAsError = true}, zero \texttt{sorry}, zero \texttt{native\_decide}, checked by \texttt{leanchecker --fresh}) formally proves the combinatorial \texttt{ExactPartition} theorems on \texttt{Nat} bitmasks, the finite base cases by kernel \texttt{decide}, and the obstructions for $C_4$ and $C_7$, using only the standard Lean 4 axioms $\{\texttt{propext},\allowbreak \texttt{Classical.choice},\allowbreak \texttt{Quot.sound}\}$; it does not formalize polynomial rings, Stanley modules, or \texttt{mpmath} asymptotics.
+\end{abstract}
+
+\section{Introduction}
+
+Let $K$ be a field and $S = K[x_1, \dots, x_n]$ be the polynomial ring in $n$ variables over $K$. Given a finitely generated $\mathbb{Z}^n$-graded $S$-module $M$, a \emph{Stanley decomposition} of $M$ is a finite direct sum decomposition of $K$-vector spaces
+\[
+  M = \bigoplus_{i=1}^r u_i K[Z_i],
+\]
+where each $u_i \in M$ is a homogeneous element and each $Z_i \subseteq \{x_1, \dots, x_n\}$ is a subset of variables (a \emph{Stanley space} of dimension $|Z_i|$). The \emph{Stanley depth} of $M$, denoted $\sdepth_S(M)$, is the maximum of $\min_{1 \le i \le r} |Z_i|$ over all Stanley decompositions of $M$.
+
+For a simple graph $G = (V, E)$ on vertex set $[n] = \{1, \dots, n\}$, its edge ideal is the squarefree quadratic monomial ideal $I(G) = (x_i x_j : \{i, j\} \in E) \subset S$. Let $P_m$ be the path graph on $[m]$ with edge ideal $I_m = (x_1 x_2, \dots, x_{m-1} x_m)$, and for $n \ge 3$, let $C_n$ be the cycle graph on $[n]$ with edge ideal $J_n = (x_1 x_2, \dots, x_{n-1} x_n, x_n x_1)$.
+
+By \c{S}tefan's theorem~\cite{stefan2014}, the Stanley depth of the quotient ring of a path graph is
+\[
+  \sdepth_S(S/I_m) = \left\lceil \frac{m}{3} \right\rceil \qquad (m \ge 1).
+\]
+In 2015, Cimpoea\c{s}~\cite{cimpoeas2015} studied the corresponding invariant for cycles $C_n$, proving $\depth_S(S/J_n) = \lceil (n-1)/3 \rceil$ for all $n \ge 3$ (Proposition 1.3), $\sdepth_S(S/J_n) = \lceil (n-1)/3 \rceil$ for all $n \equiv 0, 2 \pmod{3}$, and
+\[
+  \left\lceil \frac{n-1}{3} \right\rceil \le \sdepth_S(S/J_n) \le \left\lceil \frac{n}{3} \right\rceil
+  \qquad \text{for all } n \equiv 1 \pmod{3}
+\]
+(Theorem 1.9). By CoCoA computations, Cimpoea\c{s} found $\sdepth_S(S/J_4) = 1$, $\sdepth_S(S/J_7) = 2$, $\sdepth_S(S/J_{10}) = 4$, and $\sdepth_S(S/J_{13}) = 5$, and stated:
+
+\medskip
+\noindent\textbf{Conjecture 1.12 (Cimpoea\c{s}~\cite{cimpoeas2015}).}
+\emph{For every field $K$ and every integer $n \ge 10$ with $n \equiv 1 \pmod{3}$,}
+\[
+  \sdepth_S(S/J_n) = \left\lceil \frac{n}{3} \right\rceil.
+\]
+\medskip
+
+As Cimpoea\c{s} emphasized in Example 2.5 of~\cite{cimpoeas2015}, the necessary $\alpha$-vector criterion (Theorem 2.4 of~\cite{cimpoeas2015}) rules out $n = 4$ and $n = 7$ (where the top entry is $-1$) and yields nonnegative entries for $n \ge 10$, yet ``this is useful only as an heuristic method to estimate the Stanley depth of $S/J_n$. In order to compute exactly this invariant, one has to produce a concrete partition of the associated poset.'' More than nine years later, Bordianu and Cimpoea\c{s}~\cite{bordianu2024} still cited only the bracket $\lceil (n-1)/3 \rceil \le \sdepth_S(S/J_n) \le \lceil n/3 \rceil$ for $n \equiv 1 \pmod{3}$.
+
+\subsection{Main Result and Exact Statement of Scope}
+
+We resolve Cimpoea\c{s} Conjecture 1.12 unconditionally for all $n = 3k + 1 \ge 10$ and over every field $K$ (independent of characteristic).
+
+\begin{theorem}[Main Theorem: Resolution of Cimpoea\c{s} Conjecture 1.12]
+\label{thm:main}
+Let $K$ be any field, let $k \ge 3$ be an integer, set $n = 3k + 1 \ge 10$, and let $S = K[x_1, \dots, x_n]$ and $J_n = (x_1 x_2, \dots, x_{n-1} x_n, x_n x_1)$. Then
+\[
+  \sdepth_S(S/J_n) = k + 1 = \left\lceil \frac{n}{3} \right\rceil.
+\]
+Moreover, $\mathcal{I}(C_{3k+1})$ admits an explicit recursive exact Boolean interval partition whose minimum upper-endpoint cardinality is $k + 1$ and whose interval count $N_C(k)$ satisfies the exact recurrences of Proposition~\ref{prop:recurrences}.
+\end{theorem}
+
+Combining Theorem~\ref{thm:main} with the previously known values yields the complete classification for all cycles $C_n$ ($n \ge 3$):
+\[
+  \sdepth_S(S/J_n) =
+  \begin{cases}
+    \lceil (n-1)/3 \rceil, & \text{if } n \equiv 0, 2 \pmod{3} \text{ or } n \in \{4, 7\},\\
+    \lceil n/3 \rceil,     & \text{if } n \equiv 1 \pmod{3} \text{ and } n \ge 10.
+  \end{cases}
+\]
+
+\paragraph{Honest attribution of verification layers.}
+Throughout this paper, we keep the analytical, script-verified, and kernel-formalized components strictly separated:
+\begin{enumerate}
+  \item \emph{Purely analytical (hand proofs in Sections~\ref{sec:prelim} through~\ref{sec:corollaries}):} The algebraic bridge from Boolean interval partitions of $\mathcal{I}(G)$ to Stanley decompositions of $S/I(G)$ over any field $K$; the direct upper bound for all (including non-squarefree) Stanley decompositions via maximal independent sets; \c{S}tefan's theorem on $P_m$ for all $m \ge 0$; the inductive steps for Theorem A ($k-1 \to k$, $k \ge 4$), Theorem B ($k-1 \to k$, $k \ge 4$), and Theorem~\ref{thm:main} ($k \ge 3$); the uniqueness of $B_k$ in $P_{3k}$; and the interval-count recurrences and asymptotic growth rate.
+  \item \emph{Finite base cases and exact Python checks:} The two minimal explicit base partitions ($A_3$: $10$ intervals covering $33$ sets of $\mathcal{I}(P_7) \setminus \{A_3\}$; $B_3$: $11$ intervals covering $88$ sets of $\mathcal{I}(P_9) \setminus \{B_3\}$), the trivial path base cases $P_0, \dots, P_3$, the small cases $B_1, B_2$, full exact enumerations for $k = 3, \dots, 7$ ($n = 10, \dots, 22$), the direct monomial decomposition check of $S/J_{10}$ up to degree $6$, maximal independent set checks for $k = 1, \dots, 100$, uniqueness checks for $k = 1, \dots, 5$, and Cimpoea\c{s} $\alpha$-vectors for $k = 1, \dots, 12$ are verified with zero floating-point arithmetic in \texttt{verify\_zero\_float.py} (AST count $(0,0,0)$). Asymptotic root and Binet comparisons at $50$-digit precision are checked in \texttt{hp\_check.py}.
+  \item \emph{Lean 4.36.0 pure-\texttt{Init} formalization:} The file \texttt{lean/CimpoeasCycleSdepth.lean} (compiled with \texttt{autoImplicit = false}, \texttt{warningAsError = true}, zero \texttt{sorry}, zero \texttt{native\_decide}, and re-checked by \texttt{leanchecker --fresh}) formally verifies the combinatorial \texttt{ExactPartition} theorems on \texttt{Nat} bitmasks, the base cases via kernel \texttt{decide}, and the obstructions for $C_4$ and $C_7$. Its audited axioms are strictly a subset of the three standard Lean 4 axioms $\{\texttt{propext},\allowbreak \texttt{Classical.choice},\allowbreak \texttt{Quot.sound}\}$. It does \emph{not} formalize polynomial rings, Stanley modules, or \texttt{mpmath} asymptotics.
+\end{enumerate}
+
+\section{Combinatorial Preliminaries and Algebraic Bridge}
+\label{sec:prelim}
+
+For a simple graph $G = ([n], E)$, let $\mathcal{I}(G) \subseteq 2^{[n]}$ denote its independence complex (the family of all independent subsets of $[n]$, including $\emptyset$). We use $1$-indexed vertices $\{1, \dots, n\}$ in mathematical prose and $0$-indexed bitmasks $\{0, \dots, n-1\}$ (with vertex $j \in [n]$ mapped to bit $j-1$) in Lean and Python tables; Appendix~\ref{app:verification} gives both representations side by side.
+
+For subsets $F \subseteq G \subseteq [n]$, the \emph{Boolean interval} is $[F, G] := \{S \subseteq [n] : F \subseteq S \subseteq G\}$. A finite collection $\mathcal{P} = \{[F_i, G_i]\}_{i=1}^r$ is an \emph{exact Boolean interval partition} of a subfamily $\mathcal{F} \subseteq 2^{[n]}$ if $F_i \subseteq G_i$ for all $i$, the intervals are pairwise disjoint, and $\mathcal{F} = \bigsqcup_{i=1}^r [F_i, G_i]$. The \emph{depth} of $\mathcal{P}$ is $\min_{1 \le i \le r} |G_i|$, and the combinatorial Stanley depth of $\mathcal{F}$ is
+\[
+  \sdepth(\mathcal{F}) := \max_{\mathcal{P}} \min_{[F, G] \in \mathcal{P}} |G|.
+\]
+In particular, $\mathcal{P}$ has depth at least $d$ if and only if $|G_i| \ge d$ for every interval $[F_i, G_i] \in \mathcal{P}$.
+
+\begin{proposition}[Characteristic-free algebraic bridge]
+\label{prop:bridge}
+Let $K$ be any field, $G = ([n], E)$ be a simple graph, $S = K[x_1, \dots, x_n]$, and $I(G) = (x_i x_j : \{i, j\} \in E) \subset S$.
+\begin{enumerate}
+  \item If $\mathcal{I}(G) = \bigsqcup_{i=1}^r [F_i, G_i]$ is an exact Boolean interval partition, then
+  \[
+    S/I(G) = \bigoplus_{i=1}^r x_{F_i} K[x_j : j \in G_i]
+  \]
+  is a valid Stanley decomposition of $S/I(G)$ over $K$, where $x_F := \prod_{j \in F} x_j$ (and $x_\emptyset = 1$). Consequently, $\sdepth_S(S/I(G)) \ge \sdepth(\mathcal{I}(G))$.
+  \item If $M \subseteq [n]$ is a maximal independent set of $G$, then every (not necessarily squarefree) Stanley decomposition of $S/I(G)$ over $K$ has a summand of dimension at most $|M|$. Consequently, $\sdepth_S(S/I(G)) \le |M|$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $\mathcal{B}$ be the set of all monomials $x^a = x_1^{a_1} \cdots x_n^{a_n} \in S$ such that $x^a \notin I(G)$. Because $I(G)$ is a monomial ideal, $\mathcal{B}$ is a $K$-vector space basis of $S/I(G)$. Since $I(G)$ is generated by the squarefree quadratic monomials $x_u x_v$ for $\{u, v\} \in E$, a monomial $x^a$ lies in $\mathcal{B}$ if and only if its support $\operatorname{supp}(x^a) := \{j \in [n] : a_j \ge 1\}$ belongs to $\mathcal{I}(G)$.
+
+For a fixed interval $[F_i, G_i]$, a monomial $x^a$ belongs to $x_{F_i} K[x_j : j \in G_i]$ if and only if $a_j \ge 1$ for all $j \in F_i$ and $a_j = 0$ for all $j \notin G_i$, which is precisely the condition $F_i \subseteq \operatorname{supp}(x^a) \subseteq G_i$, i.e., $\operatorname{supp}(x^a) \in [F_i, G_i]$. Because $\mathcal{I}(G) = \bigsqcup_{i=1}^r [F_i, G_i]$ is a disjoint union, every basis monomial $x^a \in \mathcal{B}$ belongs to exactly one summand $x_{F_i} K[x_j : j \in G_i]$, and every monomial in every summand has support in $\mathcal{I}(G)$ and thus lies in $\mathcal{B}$. Since this criterion depends only on exponent supports and never on field operations, $S/I(G) = \bigoplus_{i=1}^r x_{F_i} K[x_j : j \in G_i]$ holds over every field $K$.
+
+(2) Let $S/I(G) = \bigoplus_{i=1}^r u_i K[Z_i]$ be an arbitrary Stanley decomposition of $S/I(G)$ over $K$, where each $u_i \in S$ is a monomial outside $I(G)$ and $Z_i \subseteq \{x_1, \dots, x_n\}$ satisfies $u_i K[Z_i] \cap I(G) = \{0\}$ (we make no assumption that the decomposition comes from a poset partition or that $u_i$ is squarefree). Since $M$ is independent in $G$, the squarefree monomial $x_M = \prod_{j \in M} x_j$ lies outside $I(G)$ and therefore belongs to $u_i K[Z_i]$ for a unique index $i$. Write $x_M = u_i v$ with $v$ a monomial in $K[Z_i]$.
+
+Take any variable $x_\ell \in Z_i$. Then $x_\ell x_M = u_i (x_\ell v) \in u_i K[Z_i]$, so $x_\ell x_M \notin I(G)$. Because $I(G)$ is generated by $\{x_u x_v : \{u, v\} \in E\}$, vertex $\ell$ cannot be adjacent to any vertex of $M$. By maximality of $M$ as an independent set of $G$, we must have $\ell \in M$. Thus $Z_i \subseteq \{x_j : j \in M\}$, so $\min_t |Z_t| \le |Z_i| \le |M|$. Taking the maximum over all Stanley decompositions gives $\sdepth_S(S/I(G)) \le |M|$.
+\end{proof}
+
+\begin{remark}
+Part (2) of Proposition~\ref{prop:bridge} proves directly that $\sdepth_S(S/I(G)) \le i(G)$ (the independent domination number) over any field $K$ without appealing to the theorem of Herzog, Vl\u{a}doiu, and Zheng~\cite{hvz2009} or assuming squarefree decompositions. In particular, any exact Boolean interval partition of $\mathcal{I}(G)$ of depth $|M|$ establishes the exact algebraic equality $\sdepth_S(S/I(G)) = |M|$.
+\end{remark}
+
+We also record the elementary shifting and lifting operations on partitions. Given an interval $[F, G]$ and sets $E_1 \subseteq E_2$ disjoint from the ambient vertex set $[m]$, the \emph{lifted interval} is $[F \cup E_1, G \cup E_2]$, whose upper endpoint cardinality increases by $|E_2|$. Given a shift $r \ge 0$, the \emph{shifted interval} $[F, G]^{+r}$ is $[\{j+r : j \in F\}, \{j+r : j \in G\}]$, which preserves all cardinalities. Both operations preserve exactness (soundness, completeness, and pairwise disjointness) of partitions.
+
+\section{Self-Contained Proof of \c{S}tefan's Theorem on Paths}
+\label{sec:stefan}
+
+We include the short 3-vertex recursive proof of \c{S}tefan's lower bound on $\mathcal{I}(P_m)$, since both Theorem A and the interval-count recurrences reuse the exact same recursion.
+
+\begin{lemma}[\c{S}tefan's Lower Bound on Paths]
+\label{lem:stefan}
+For every integer $m \ge 0$, the independence complex $\mathcal{I}(P_m)$ admits an exact Boolean interval partition of depth at least $\lceil m/3 \rceil = \lfloor (m+2)/3 \rfloor$.
+\end{lemma}
+
+\begin{proof}
+For the base cases $m \in \{0, 1, 2, 3\}$, we use the explicit exact partitions (in $1$-indexed notation, where $P_0$ has vertex set $\emptyset$):
+\begin{align*}
+  P_0 &: [\emptyset, \emptyset] && (\text{depth } 0 = \lceil 0/3 \rceil,\ 1 \text{ interval}),\\
+  P_1 &: [\emptyset, \{1\}] && (\text{depth } 1 = \lceil 1/3 \rceil,\ 1 \text{ interval}),\\
+  P_2 &: [\emptyset, \{1\}],\; [\{2\}, \{2\}] && (\text{depth } 1 = \lceil 2/3 \rceil,\ 2 \text{ intervals}),\\
+  P_3 &: [\emptyset, \{2\}],\; [\{1\}, \{1, 3\}],\; [\{3\}, \{3\}] && (\text{depth } 1 = \lceil 3/3 \rceil,\ 3 \text{ intervals}).
+\end{align*}
+Each covers $\mathcal{I}(P_m)$ exactly with pairwise disjoint intervals ($|\mathcal{I}(P_m)| = F_{m+2}$ gives $1, 2, 3, 5$ sets respectively).
+
+For $m \ge 4$, assume the claim holds for all smaller indices. Partition every independent set $S \in \mathcal{I}(P_m)$ according to its intersection with the last three vertices $\{m-2, m-1, m\}$:
+\begin{enumerate}
+  \item \emph{Case 1 ($m-2 \notin S,\; m \notin S,\; m-1$ free):} The prefix $S \cap [m-3]$ ranges freely over $\mathcal{I}(P_{m-3})$, and $m-1$ is independent of $[m-3]$ and not adjacent to any chosen vertex. Lifting the inductive partition of $\mathcal{I}(P_{m-3})$ by $(\emptyset, \{m-1\})$ gives depth at least $1 + \lceil (m-3)/3 \rceil = \lceil m/3 \rceil$.
+  \item \emph{Case 2 ($m-2 \in S$):} Independence forces $m-3 \notin S$ and $m-1 \notin S$, while $m$ is free. The prefix $S \cap [m-4]$ ranges freely over $\mathcal{I}(P_{m-4})$. Lifting the inductive partition of $\mathcal{I}(P_{m-4})$ by $(\{m-2\}, \{m-2, m\})$ adds $2$ to upper cardinalities, giving depth at least $2 + \lceil (m-4)/3 \rceil = \lceil (m+2)/3 \rceil \ge \lceil m/3 \rceil$.
+  \item \emph{Case 3 ($m-2 \notin S,\; m \in S$):} Independence forces $m-1 \notin S$, and $S \cap [m-3]$ ranges freely over $\mathcal{I}(P_{m-3})$. Lifting the inductive partition of $\mathcal{I}(P_{m-3})$ by $(\{m\}, \{m\})$ gives depth at least $1 + \lceil (m-3)/3 \rceil = \lceil m/3 \rceil$.
+\end{enumerate}
+The three cases partition $\mathcal{I}(P_m)$ disjointly (Cases 1 and 3 have $m-2 \notin S$ and split on $m \in S$, while Case 2 has $m-2 \in S$). Their union yields an exact partition of $\mathcal{I}(P_m)$ of depth at least $\lceil m/3 \rceil$.
+\end{proof}
+
+\section{Two Punctured-Path Theorems}
+\label{sec:punctured}
+
+For every integer $k \ge 1$, define the two canonical independent sets (in $1$-indexed notation):
+\begin{align*}
+  A_k &:= \{1, 4, 7, \dots, 3k-2\} \subset [3k-2] && (|A_k| = k),\\
+  B_k &:= \{2, 5, 8, \dots, 3k-1\} \subset [3k]   && (|B_k| = k).
+\end{align*}
+In $0$-indexed bitmasks, $A_k$ has set bits $\{0, 3, \dots, 3k-3\}$ and $B_k$ has set bits $\{1, 4, \dots, 3k-2\}$. Observe the shift identity:
+\begin{equation}
+  \label{eq:shift-id}
+  B_k = A_k^{+1} = \{a + 1 : a \in A_k\} \qquad (\forall k \ge 1).
+\end{equation}
+Moreover, $A_k$ is a maximal independent set of $P_{3k-2}$ and $B_k$ is a maximal independent set of $P_{3k}$ (every omitted vertex is adjacent to an element of $A_k$, respectively $B_k$). In fact, $B_k$ is the \emph{only} maximal independent set of $P_{3k}$ of size at most $k$ (Proposition~\ref{prop:uniqueness}), which explains why removing $\{B_k\}$ raises the Stanley depth of $\mathcal{I}(P_{3k})$ from $k$ to $k + 1$.
+
+\begin{theorem}[Theorem A: Punctured path $P_{3k-2} \setminus \{A_k\}$]
+\label{thm:A}
+For every integer $k \ge 3$,
+\[
+  \sdepth\bigl(\mathcal{I}(P_{3k-2}) \setminus \{A_k\}\bigr) = k.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Base case ($k = 3$).} Here $3k - 2 = 7$ and $A_3 = \{1, 4, 7\}$ ($0$-indexed mask $73$). The independence complex $\mathcal{I}(P_7)$ has cardinality $F_9 = 34$, so $\mathcal{I}(P_7) \setminus \{A_3\}$ has $33$ elements. Table~\ref{tab:A3} in Appendix~\ref{app:verification} lists an explicit $10$-interval exact partition of $\mathcal{I}(P_7) \setminus \{A_3\}$ in which every upper endpoint has cardinality at least $3$ (in fact, nine intervals have $|G| = 3$ and one singleton interval $[\{1,3,5,7\}, \{1,3,5,7\}]$ has $|G| = 4$). Exactness is verified both by \texttt{verify\_zero\_float.py} and by kernel \texttt{decide} in Lean 4.36.0 (\texttt{check\_listA3}, \texttt{partA3}).
+
+\emph{Inductive step ($k - 1 \to k$, $k \ge 4$).} Let $m = 3k - 2 \ge 10$, and assume $\mathcal{I}(P_{3k-5}) \setminus \{A_{k-1}\}$ admits an exact partition $\mathcal{P}_A(k-1)$ of depth at least $k - 1$. Observe that $A_k = A_{k-1} \cup \{m\}$, so $m - 2 \notin A_k$, $m - 1 \notin A_k$, and $m \in A_k$. We partition every $S \in \mathcal{I}(P_m) \setminus \{A_k\}$ using the same three-case split on $\{m-2, m-1, m\}$ as in Lemma~\ref{lem:stefan}:
+\begin{enumerate}
+  \item \emph{Case 1 ($m-2 \notin S,\; m \notin S,\; m-1$ free):} Since $m \in A_k$, no set in this case can equal $A_k$. Lifting the \c{S}tefan partition $\mathcal{P}_P(m-3)$ of $\mathcal{I}(P_{3k-5})$ by $(\emptyset, \{m-1\})$ gives depth at least
+  \[
+    1 + \left\lceil \frac{3k-5}{3} \right\rceil = 1 + (k - 1) = k.
+  \]
+  \item \emph{Case 2 ($m-2 \in S$):} Independence forces $m-3 \notin S$ and $m-1 \notin S$, with $m$ free. Since $m - 2 \notin A_k$, no set in this case can equal $A_k$. Lifting the \c{S}tefan partition $\mathcal{P}_P(m-4)$ of $\mathcal{I}(P_{3k-6})$ by $(\{m-2\}, \{m-2, m\})$ gives depth at least
+  \[
+    2 + \left\lceil \frac{3k-6}{3} \right\rceil = 2 + (k - 2) = k.
+  \]
+  \item \emph{Case 3 ($m-2 \notin S,\; m \in S$):} Independence forces $m-1 \notin S$. For such $S$, we have $S = A_k$ if and only if $S \cap [3k-5] = A_{k-1}$. Therefore $S \cap [3k-5]$ ranges exactly over $\mathcal{I}(P_{3k-5}) \setminus \{A_{k-1}\}$. Lifting $\mathcal{P}_A(k-1)$ by $(\{m\}, \{m\})$ gives depth at least $1 + (k - 1) = k$.
+\end{enumerate}
+The three pieces are pairwise disjoint and cover $\mathcal{I}(P_m) \setminus \{A_k\}$, proving $\sdepth(\mathcal{I}(P_{3k-2}) \setminus \{A_k\}) \ge k$.
+
+\emph{Upper bound.} For every $k \ge 3$, consider
+\[
+  \tau_k := B_{k-1} \cup \{3k-2\} = \{2, 5, \dots, 3k-4, 3k-2\} \subset [3k-2].
+\]
+Clearly $\tau_k$ is independent in $P_{3k-2}$, has cardinality $(k-1) + 1 = k$, and satisfies $\tau_k \neq A_k$ (since $1 \in A_k \setminus \tau_k$). It is maximal in $P_{3k-2}$: vertex $1$ is adjacent to $2 \in \tau_k$; every $j \equiv 0 \pmod{3}$ with $j < 3k-2$ is adjacent to $j - 1 \in \tau_k$; every $j \equiv 1 \pmod{3}$ with $1 < j < 3k-2$ is adjacent to $j + 1 \in \tau_k$; and $3k-3$ is adjacent to $3k-2 \in \tau_k$. In any exact partition of $\mathcal{I}(P_{3k-2}) \setminus \{A_k\}$, the interval $[F, G]$ containing $\tau_k$ must satisfy $\tau_k \subseteq G \in \mathcal{I}(P_{3k-2})$, forcing $G = \tau_k$ by maximality, so $|G| = k$. Thus $\sdepth(\mathcal{I}(P_{3k-2}) \setminus \{A_k\}) \le k$.
+\end{proof}
+
+Before proving Theorem B, we isolate the short auxiliary lemma needed for its middle branch, which has path length $3k - 4 = 3(k-1) - 1$ (one vertex longer than $P_{3(k-1)-2}$).
+
+\begin{lemma}[Mid-branch punctured path]
+\label{lem:midB}
+For every integer $k \ge 4$, $\mathcal{I}(P_{3k-4}) \setminus \{B_{k-1}\}$ admits an exact Boolean interval partition of depth at least $k - 1$.
+\end{lemma}
+
+\begin{proof}
+Partition $S \in \mathcal{I}(P_{3k-4}) \setminus \{B_{k-1}\}$ by whether $1 \in S$:
+\begin{enumerate}
+  \item \emph{Case 0 ($1 \notin S$):} The set $S' = \{j - 1 : j \in S\}$ lies in $\mathcal{I}(P_{3k-5})$. By~\eqref{eq:shift-id}, $S = B_{k-1} \iff S' = A_{k-1}$, so $S'$ ranges exactly over $\mathcal{I}(P_{3(k-1)-2}) \setminus \{A_{k-1}\}$. Shifting the partition $\mathcal{P}_A(k-1)$ from Theorem~\ref{thm:A} (valid since $k - 1 \ge 3$) up by $+1$ yields an exact partition of depth at least $k - 1$.
+  \item \emph{Case 1 ($1 \in S$):} Independence forces $2 \notin S$. Since $1 \notin B_{k-1}$, no set in this case equals $B_{k-1}$, and $S \setminus \{1\}$ shifted down by $2$ ranges freely over $\mathcal{I}(P_{3k-6})$. Shifting \c{S}tefan's partition $\mathcal{P}_P(3k-6)$ (Lemma~\ref{lem:stefan}) up by $+2$ and lifting by $(\{1\}, \{1\})$ gives depth at least
+  \[
+    1 + \left\lceil \frac{3k-6}{3} \right\rceil = 1 + (k - 2) = k - 1.
+  \]
+\end{enumerate}
+The two cases are disjoint and cover $\mathcal{I}(P_{3k-4}) \setminus \{B_{k-1}\}$.
+\end{proof}
+
+\begin{theorem}[Theorem B: Punctured path $P_{3k} \setminus \{B_k\}$]
+\label{thm:B}
+For every integer $k \ge 3$,
+\[
+  \sdepth\bigl(\mathcal{I}(P_{3k}) \setminus \{B_k\}\bigr) = k + 1.
+\]
+(In fact, the equality also holds for $k = 1, 2$ via explicit partitions given in Appendix~\ref{app:verification}.)
+\end{theorem}
+
+\begin{proof}
+\emph{Base case ($k = 3$).} Here $3k = 9$ and $B_3 = \{2, 5, 8\}$ ($0$-indexed mask $146$). Since $|\mathcal{I}(P_9)| = F_{11} = 89$, the punctured complex $\mathcal{I}(P_9) \setminus \{B_3\}$ has $88$ sets. Table~\ref{tab:B3} in Appendix~\ref{app:verification} gives an explicit $11$-interval exact partition of $\mathcal{I}(P_9) \setminus \{B_3\}$ in which every upper endpoint has cardinality at least $4$ (one interval, $[\emptyset, \{1,3,5,7,9\}]$, has $|G| = 5$, and the remaining ten intervals each have $|G| = 4$). Exactness is verified both by \texttt{verify\_zero\_float.py} and by kernel \texttt{decide} in Lean 4.36.0 (\texttt{check\_listB3}, \texttt{partB3}).
+
+\emph{Inductive step ($k - 1 \to k$, $k \ge 4$).} Let $m = 3k \ge 12$, and assume $\mathcal{I}(P_{3k-3}) \setminus \{B_{k-1}\}$ admits an exact partition $\mathcal{P}_B(k-1)$ of depth at least $k$. Note that $B_k = B_{k-1} \cup \{m-1\}$, and that the largest element of $B_{k-1}$ is $3k - 4 = m - 4$, so $m - 3 \notin B_{k-1}$. For any $S \in \mathcal{I}(P_m) \setminus \{B_k\}$, let $S' := S \cap [m-3]$. We partition into four disjoint pieces:
+\begin{enumerate}
+  \item \emph{Piece 0 ($S' = B_{k-1}$):} Since $m - 3 \notin B_{k-1}$, vertex $m - 2$ is not adjacent to any element of $B_{k-1}$. The allowed extensions of $B_{k-1}$ inside $\{m-2, m-1, m\}$ are $\emptyset$, $\{m-2\}$, $\{m\}$, and $\{m-2, m\}$ (the remaining independent extension $\{m-1\}$ produces $B_k$, which is excluded). Thus Piece 0 is the single Boolean interval
+  \[
+    [B_{k-1},\; B_{k-1} \cup \{m-2, m\}],
+  \]
+  whose upper endpoint has cardinality $|B_{k-1}| + 2 = (k - 1) + 2 = k + 1$.
+  \item \emph{Piece 1 ($S' \neq B_{k-1},\; m-2 \notin S,\; m \notin S,\; m-1$ free):} Then $S' \in \mathcal{I}(P_{m-3}) \setminus \{B_{k-1}\}$, and $m - 1$ is independent of $S'$. Lifting $\mathcal{P}_B(k-1)$ by $(\emptyset, \{m-1\})$ gives depth at least $k + 1$.
+  \item \emph{Piece 2 ($S' \neq B_{k-1},\; m-2 \in S$):} Independence forces $m - 3 \notin S$ and $m - 1 \notin S$, while $m$ is free. Hence $S' = S \cap [m-4]$ ranges over $\mathcal{I}(P_{3k-4}) \setminus \{B_{k-1}\}$. Lifting the exact partition of Lemma~\ref{lem:midB} by $(\{m-2\}, \{m-2, m\})$ adds $2$ to upper cardinalities, giving depth at least $(k - 1) + 2 = k + 1$.
+  \item \emph{Piece 3 ($S' \neq B_{k-1},\; m-2 \notin S,\; m \in S$):} Independence forces $m - 1 \notin S$, and $S' \in \mathcal{I}(P_{m-3}) \setminus \{B_{k-1}\}$. Lifting $\mathcal{P}_B(k-1)$ by $(\{m\}, \{m\})$ gives depth at least $k + 1$.
+\end{enumerate}
+Piece 0 covers all sets with $S' = B_{k-1}$; Pieces 1, 2, 3 partition all sets with $S' \neq B_{k-1}$ disjointly (Pieces 1 and 3 have $m - 2 \notin S$ and split on $m \in S$; Piece 2 has $m - 2 \in S$). Hence $\sdepth(\mathcal{I}(P_{3k}) \setminus \{B_k\}) \ge k + 1$.
+
+\emph{Upper bound.} Define
+\[
+  \sigma_k := A_k \cup \{3k\} = \{1, 4, 7, \dots, 3k-2, 3k\} \subset [3k].
+\]
+Then $\sigma_k$ is independent in $P_{3k}$ (since $3k-2$ and $3k$ are at distance $2$), has size $k + 1$, and differs from $B_k$ (since $1 \in \sigma_k \setminus B_k$). It is maximal in $P_{3k}$: every $j \equiv 2 \pmod{3}$ with $j < 3k-1$ is adjacent to $j - 1 \in \sigma_k$; every $j \equiv 0 \pmod{3}$ with $j < 3k$ is adjacent to $j + 1 \in \sigma_k$; and $3k - 1$ is adjacent to $3k \in \sigma_k$. Hence the interval containing $\sigma_k$ in any exact partition of $\mathcal{I}(P_{3k}) \setminus \{B_k\}$ has upper endpoint $\sigma_k$, giving $\sdepth(\mathcal{I}(P_{3k}) \setminus \{B_k\}) \le k + 1$.
+\end{proof}
+
+\section{Proof of the Main Theorem (Cimpoea\c{s} Conjecture 1.12)}
+\label{sec:main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix any integer $k \ge 3$ and set $n = 3k + 1 \ge 10$. Let $K$ be any field, $S = K[x_1, \dots, x_n]$, and $J_n = I(C_n)$.
+
+\emph{Lower bound.} Write $B_k^+ := B_k \cup \{3k+1\}$. Because $1 \notin B_k$ and $3k \notin B_k$, the set $B_k^+$ is independent in $C_{3k+1}$ and has cardinality $k + 1$. Partition every $S \in \mathcal{I}(C_{3k+1})$ into three disjoint families:
+\begin{enumerate}
+  \item \emph{Piece 1 ($3k+1 \notin S$ and $S \neq B_k$):} Removing vertex $3k+1$ from $C_{3k+1}$ yields the path $P_{3k}$, so Piece 1 is precisely $\mathcal{I}(P_{3k}) \setminus \{B_k\}$. By Theorem~\ref{thm:B}, it admits an exact partition of depth at least $k + 1$.
+  \item \emph{Piece 2 ($S \in \{B_k, B_k^+\}$):} This is the single Boolean interval $[B_k, B_k^+]$, whose upper endpoint $B_k^+$ has cardinality $|B_k| + 1 = k + 1$.
+  \item \emph{Piece 3 ($3k+1 \in S$ and $S \neq B_k^+$):} Cycle independence forces $1 \notin S$ and $3k \notin S$, so $S \setminus \{3k+1\} \subseteq \{2, \dots, 3k-1\}$ is an independent set of the induced path on $\{2, \dots, 3k-1\}$. Shifting down by $1$ maps this path to $P_{3k-2}$ and maps $B_k$ to $A_k$ by~\eqref{eq:shift-id}. Thus $S \setminus \{3k+1\}$ corresponds bijectively to $\mathcal{I}(P_{3k-2}) \setminus \{A_k\}$. By Theorem~\ref{thm:A}, shifting its partition up by $+1$ and lifting by $(\{3k+1\}, \{3k+1\})$ produces an exact partition of Piece 3 of depth at least $1 + k = k + 1$.
+\end{enumerate}
+Clearly Pieces 1 and 2 together cover all $S \in \mathcal{I}(C_{3k+1})$ with $3k+1 \notin S$ (plus $B_k^+$), and Piece 3 covers all remaining $S \in \mathcal{I}(C_{3k+1})$ with $3k+1 \in S$. The three pieces are pairwise disjoint: Piece 1 has $3k+1 \notin S$; Piece 3 has $3k+1 \in S$ and $S \neq B_k^+$; Piece 2 contains only $B_k$ (excluded from Piece 1) and $B_k^+$ (excluded from Piece 3). Thus their union is an exact Boolean interval partition of $\mathcal{I}(C_{3k+1})$ of depth at least $k + 1$. By Proposition~\ref{prop:bridge}(1), $\sdepth_S(S/J_{3k+1}) \ge k + 1$ over every field $K$.
+
+\emph{Upper bound.} Consider the set $\sigma_k = \{1, 4, \dots, 3k-2, 3k\} \subset [3k+1]$. In the cycle $C_{3k+1}$, $\sigma_k$ is independent (no two elements are consecutive modulo $3k+1$, since $1 \in \sigma_k$ and $3k+1 \notin \sigma_k$) and has cardinality $k + 1$. It is also maximal in $C_{3k+1}$: it is already maximal in $P_{3k}$ (as shown in the proof of Theorem~\ref{thm:B}), and vertex $3k+1$ is adjacent to $1 \in \sigma_k$ (and to $3k \in \sigma_k$). By Proposition~\ref{prop:bridge}(2), $\sdepth_S(S/J_{3k+1}) \le |\sigma_k| = k + 1$ over every field $K$ (for all Stanley decompositions, squarefree or not).
+
+Combining the lower and upper bounds yields $\sdepth_S(S/J_{3k+1}) = k + 1 = \lceil (3k+1)/3 \rceil$ for all $k \ge 3$.
+\end{proof}
+
+Figure~\ref{fig:decomp} summarizes the three-piece construction and the resulting complete classification of $\depth_S(S/J_n)$ and $\sdepth_S(S/J_n)$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig_cycle_decomp.pdf}
+  \caption{(a) Schematic of the three-piece exact Boolean interval partition of $\mathcal{I}(C_{3k+1})$ for all $k \ge 3$, achieving minimum upper-endpoint size $k+1$. (b) Complete classification of $\depth_S(S/J_n)$ and $\sdepth_S(S/J_n)$ for $n = 3, \dots, 16$, showing the onset of the permanent gap $\sdepth - \depth = 1$ at $n = 10$.}
+  \label{fig:decomp}
+\end{figure}
+
+\section{Corollaries, Exceptional Small Cycles, and Interval Recurrences}
+\label{sec:corollaries}
+
+\begin{corollary}[Strict Stanley gap and Hilbert depth bound]
+For every field $K$ and every integer $k \ge 3$ ($n = 3k + 1 \ge 10$),
+\[
+  \sdepth_S(S/J_{3k+1}) - \depth_S(S/J_{3k+1}) = 1
+  \qquad\text{and}\qquad
+  \hdepth_S(S/J_{3k+1}) \ge k + 1.
+\]
+\end{corollary}
+
+\begin{proof}
+By Cimpoea\c{s}~\cite[Proposition 1.3]{cimpoeas2015}, $\depth_S(S/J_{3k+1}) = \lceil 3k/3 \rceil = k$. Theorem~\ref{thm:main} gives $\sdepth_S(S/J_{3k+1}) = k + 1$, so the gap is identically $1$. Since every Stanley decomposition is in particular a Hilbert decomposition (preserving the Hilbert series of $S/J_{3k+1}$), $\hdepth_S(S/J_{3k+1}) \ge \sdepth_S(S/J_{3k+1}) = k + 1$. (We do not determine the exact value of $\hdepth_S(S/J_{3k+1})$, which can strictly exceed $k + 1$.)
+\end{proof}
+
+\begin{proposition}[Uniqueness of the punctured set $B_k$ in $P_{3k}$]
+\label{prop:uniqueness}
+For every integer $k \ge 1$, the set $B_k = \{2, 5, \dots, 3k-1\}$ is the unique maximal independent set of $P_{3k}$ of cardinality at most $k$.
+\end{proposition}
+
+\begin{proof}
+Partition $[3k]$ into $k$ consecutive triples $T_j = \{3j-2, 3j-1, 3j\}$ ($1 \le j \le k$). Let $M$ be any maximal independent set of $P_{3k}$ with $|M| \le k$. If $T_j \cap M = \emptyset$ for some $j$, then the middle vertex $3j - 1$ has neither neighbor in $M$, so $M \cup \{3j-1\}$ is independent, contradicting maximality. Hence $|M \cap T_j| \ge 1$ for every $j$. Since $|M| \le k$, we must have $|M \cap T_j| = 1$ for all $j$; write $M \cap T_j = \{v_j\}$.
+
+Suppose first that $v_j = 3j - 2$ for some $1 \le j \le k - 1$. Independence gives $3j - 1 \notin M$ and $3j \notin M$. If $v_{j+1} \in \{3j + 2, 3j + 3\}$, then $3j$ has neither neighbor ($3j-1$ and $3j+1$) in $M$, contradicting maximality. Therefore $v_{j+1} = 3j + 1 = 3(j+1) - 2$. By induction, if $v_j = 3j - 2$ for any $j \le k$, then $v_k = 3k - 2$, leaving $3k$ with neighbor $3k - 1 \notin M$, contradicting maximality.
+
+Suppose next that $v_j = 3j$ for some $j$, and choose the smallest such $j$. If $j = 1$, then $v_1 = 3$ leaves vertex $1$ with neighbor $2 \notin M$, contradicting maximality. If $j \ge 2$, the previous paragraph rules out $v_{j-1} = 3(j-1) - 2$ and minimality rules out $v_{j-1} = 3(j-1)$, so $v_{j-1} = 3j - 4$. Then $3j - 2$ has neither neighbor ($3j-3$ and $3j-1$) in $M$, contradicting maximality.
+
+Thus $v_j = 3j - 1$ for every $j = 1, \dots, k$, so $M = B_k$.
+\end{proof}
+
+\begin{proposition}[Why $n = 4$ and $n = 7$ fail]
+\label{prop:small}
+No exact Boolean interval partition of $\mathcal{I}(C_4)$ achieves depth $\ge 2$, and no exact Boolean interval partition of $\mathcal{I}(C_7)$ achieves depth $\ge 3$. Consequently, $\sdepth_S(S/J_4) = 1$ and $\sdepth_S(S/J_7) = 2$ over every field $K$.
+\end{proposition}
+
+\begin{proof}
+For $C_4$, the only independent sets of size $\ge 2$ are $M_1 = \{1, 3\}$ and $M_2 = \{2, 4\}$. In any exact partition of depth $\ge 2$, the empty set lies in $[\emptyset, M_i]$ for some $i$; by symmetry take $[\emptyset, \{1, 3\}]$. Then the singletons $\{2\}$ and $\{4\}$ must belong to intervals with upper endpoint $M_2 = \{2, 4\}$ that do not contain $\emptyset$, forcing the intervals $[\{2\}, \{2, 4\}]$ and $[\{4\}, \{2, 4\}]$. These overlap at $\{2, 4\}$, contradiction.
+
+For $C_7$, the face vector of $\mathcal{I}(C_7)$ is $(\beta_0, \beta_1, \beta_2, \beta_3) = (1, 7, 14, 7)$, and the maximum size of an independent set is $3$. Hence every interval $[F, G]$ in an exact partition of depth $\ge 3$ has $|G| = 3$. Consider the alternating sum $w([F, G]) := \sum_{S \in [F, G]} (-1)^{3 - |S|} = (1 - 1)^{|G \setminus F|}$, which equals $1$ if $F = G$ and $0$ if $F \subsetneq G$, hence is always $\ge 0$. Summing over all intervals of an exact partition yields
+\[
+  0 \le \sum_{[F, G]} w([F, G]) = \sum_{S \in \mathcal{I}(C_7)} (-1)^{3 - |S|} = \beta_3 - \beta_2 + \beta_1 - \beta_0 = 7 - 14 + 7 - 1 = -1,
+\]
+a contradiction. (Both proofs are also formalized with zero \texttt{sorry} in Lean 4.36.0 as\\ \texttt{small\_cycle\_n4\_no\_depth2} and \texttt{small\_cycle\_n7\_no\_depth3}.)
+\end{proof}
+
+\begin{proposition}[Exact interval-count recurrences and exponential compression]
+\label{prop:recurrences}
+Let $N_P(m)$, $N_A(k)$, $N_B(k)$, and $N_C(k)$ denote the exact number of Boolean intervals produced by our recursive constructions for $\mathcal{I}(P_m)$ ($m \ge 0$), $\mathcal{I}(P_{3k-2}) \setminus \{A_k\}$ ($k \ge 3$), $\mathcal{I}(P_{3k}) \setminus \{B_k\}$ ($k \ge 3$), and $\mathcal{I}(C_{3k+1})$ ($k \ge 3$), respectively. Then:
+\begin{align*}
+  N_P(m) &= 2 N_P(m-3) + N_P(m-4) && (m \ge 4;\ N_P(0..3) = 1, 1, 2, 3),\\
+  N_A(k) &= N_P(3k-5) + N_P(3k-6) + N_A(k-1) && (k \ge 4;\ N_A(3) = 10),\\
+  N_B(k) &= 1 + 2 N_B(k-1) + N_A(k-1) + N_P(3k-6) && (k \ge 4;\ N_B(3) = 11),\\
+  N_C(k) &= N_B(k) + 1 + N_A(k) && (k \ge 3).
+\end{align*}
+The dominant characteristic root of $t^4 - 2t - 1 = 0$ is $\lambda_P \approx 1.3953369945$, which satisfies $\lambda_P^3 \approx 2.7166727493 > 2$ and $\lambda_P < \varphi = (1+\sqrt{5})/2 \approx 1.6180339887$. Consequently, the partition compression ratio decays exponentially:
+\[
+  \frac{N_C(k)}{|\mathcal{I}(C_{3k+1})|} = \frac{N_C(k)}{L_{3k+1}} = O\!\left(\left(\frac{\lambda_P}{\varphi}\right)^{3k}\right),
+  \qquad \left(\frac{\lambda_P}{\varphi}\right)^3 \approx 0.6413194415.
+\]
+\end{proposition}
+
+\begin{proof}
+Each recurrence is read off directly from the disjoint unions in Lemma~\ref{lem:stefan}, Theorem~\ref{thm:A}, Lemma~\ref{lem:midB}, Theorem~\ref{thm:B}, and Theorem~\ref{thm:main}, since lifting and shifting preserve interval counts. For $f(t) = t^4 - 2t - 1$, $f(1) = -2 < 0$ and $f(2) = 11 > 0$, with $f'(t) = 4t^3 - 2 > 0$ for $t \ge 1$, giving a unique positive real root $\lambda_P \in (1, 2)$. Evaluating $f(\varphi) = \varphi^4 - 2\varphi - 1 = (3\varphi + 2) - 2\varphi - 1 = \varphi + 1 > 0$ proves $\lambda_P < \varphi$. Since $f(2^{1/3}) = 2^{4/3} - 2 \cdot 2^{1/3} - 1 = -1 < 0$, we have $\lambda_P^3 > 2$, so the $N_P(3k-6)$ and $N_A(k-1)$ terms (both growing as $\Theta(\lambda_P^{3k})$) dominate the $2 N_B(k-1)$ term (homogeneous root $2^{1/3} < \lambda_P$). Because $|\mathcal{I}(C_{3k+1})| = L_{3k+1} = \varphi^{3k+1} + (-\varphi)^{-(3k+1)}$, the ratio $N_C(k)/L_{3k+1}$ decays exponentially at rate $(\lambda_P / \varphi)^3$ per step in $k$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig_alpha_growth.pdf}
+  \caption{(a) Top Cimpoea\c{s} entry $\alpha_{k+1}(S/J_{3k+1})$ for $k = 1, \dots, 10$, showing the sign flip from $-1$ (obstructed at $C_4, C_7$) to strictly positive for all $k \ge 3$. (b) Log-scale comparison of $|\mathcal{I}(C_{3k+1})| = L_{3k+1}$ and the interval count $N_C(k)$ for $k = 3, \dots, 25$, illustrating exponential compression.}
+  \label{fig:alpha}
+\end{figure}
+
+Table~\ref{tab:main} reports the exact enumerated partition data for $k = 3, \dots, 7$ ($n = 10, \dots, 22$) and selected recurrence values up to $k = 25$ ($n = 76$), all cross-checked against \texttt{results/summary.json}.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{Exact interval partitions for $k = 3, \dots, 7$ ($n = 10, \dots, 22$) verified in \texttt{verify\_zero\_float.py} (top block), and exact recurrence values for $k = 10, 13, 25$ (bottom block).}
+  \label{tab:main}
+  \begin{tabular}{rrrrrrrrr}
+    \toprule
+    $k$ & $n$ & $\lceil n/3 \rceil$ & $|\mathcal{I}(P_{3k-2}){\setminus}\{A_k\}|$ & $N_A(k)$ & $|\mathcal{I}(P_{3k}){\setminus}\{B_k\}|$ & $N_B(k)$ & $L_n = |\mathcal{I}(C_n)|$ & $N_C(k)$ \\
+    \midrule
+    3  & 10 & 4 & 33    & 10  & 88    & 11   & 123             & 22 \\
+    4  & 13 & 5 & 143   & 27  & 376   & 41   & 521             & 69 \\
+    5  & 16 & 6 & 609   & 74  & 1596  & 131  & 2207            & 206 \\
+    6  & 19 & 7 & 2583  & 202 & 6764  & 392  & 9349            & 595 \\
+    7  & 22 & 8 & 10945 & 548 & 28656 & 1132 & 39603           & 1681 \\
+    \midrule
+    10 & 31 & 11 & \multicolumn{1}{c}{rec.} & 10800       & \multicolumn{1}{c}{rec.} & 24638       & 3010349          & 35439 \\
+    13 & 40 & 14 & \multicolumn{1}{c}{rec.} & 214806      & \multicolumn{1}{c}{rec.} & 506331      & 228826127        & 721138 \\
+    25 & 76 & 26 & \multicolumn{1}{c}{rec.} & 34745751350 & \multicolumn{1}{c}{rec.} & 83189231693 & 7639424778862807 & 117934983044 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Summary of Computational and Formal Verification}
+\label{sec:verification}
+
+We summarize the exact verification matrix corresponding to the companion public repository \texttt{cimpoeas-cycle-sdepth} (MIT license):
+\begin{itemize}\raggedright
+  \item \textbf{Zero-float exact script (\texttt{verify\_zero\_float.py}):} Pure integer and \texttt{math.comb} arithmetic (AST zero-float audit: $0$ float literals, $0$ float/complex calls, $0$ transcendental calls). Verifies the exact bitmask partitions for $P_0, \dots, P_{12}$, $B_1, B_2$, $A_3, \dots, A_7$, $B_3, \dots, B_7$, and $C_{10}, C_{13}, C_{16}, C_{19}, C_{22}$; checks the interval-count recurrences for $k = 3, \dots, 25$; verifies the maximal independent set witnesses $\sigma_k$ ($k = 1, \dots, 100$) and $\tau_k$ ($k = 3, \dots, 100$); verifies uniqueness of $B_k$ by exhaustive search for $k = 1, \dots, 5$; verifies Cimpoea\c{s} $\alpha$-vectors for $k = 1, \dots, 12$; and checks the direct monomial direct-sum decomposition of $S/J_{10}$ up to total degree $6$ ($1{,}973$ monomials outside $J_{10}$, each covered exactly once by the $22$ intervals).
+  \item \textbf{High-precision cross-check (\texttt{hp\_check.py}):} Uses 50-digit \texttt{mpmath} to verify the Lucas Binet formula for all $n = 3k + 1$ ($k = 3, \dots, 25$; max error $3.49 \times 10^{-34}$) and the dominant root $\lambda_P = 1.3953369944670730\dots$ of $t^4 - 2t - 1 = 0$, confirming $\lambda_P^3 = 2.7166727492822866\dots > 2$ and $\lambda_P / \varphi = 0.8623656883407750\dots < 1$.
+  \item \textbf{Pytest suite (\texttt{tests/test\_all.py}):} $9$ automated tests passing under \texttt{pytest -W error}, including AST zero-float gate, Lean source hygiene (no \texttt{Mathlib}, no \texttt{sorry}, no \texttt{native\_decide}, no custom \texttt{axiom}), exact base cases, small cycle obstructions, and \texttt{results/summary.json} invariants.
+  \item \textbf{Lean 4.36.0 formalization (\texttt{lean/CimpoeasCycleSdepth.lean}):} Pure-\texttt{Init} (zero Mathlib, zero external packages), compiled with \texttt{autoImplicit = false} and \texttt{warningAsError = true}. Builds cleanly with zero errors, zero warnings, zero \texttt{sorry}, zero \texttt{native\_decide}, and passes \texttt{lake env leanchecker --fresh CimpoeasCycleSdepth}. All $25$ audited declarations in \texttt{AuditAxioms.lean} (listed verbatim in Appendix~\ref{app:verification}) depend only on subsets of the three standard Lean 4 axioms $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. Five finite/elementary declarations (\texttt{check\_listA3}, \texttt{check\_listB3}, \texttt{checkAllIntC7\_true}, \texttt{alt\_sum\_C7\_eq\_neg\_one}, \texttt{upper\_bound\_of\_maximal}) depend only on $\{\texttt{propext}\}$.
+  \item \textbf{Scope boundary:} Lean proves the combinatorial \texttt{ExactPartition} theorems on \texttt{Nat} bitmasks for all $k \ge 3$ (and all $m \ge 0$ for \c{S}tefan's theorem) plus the $C_4$ and $C_7$ combinatorial obstructions. The translation to Stanley decompositions of $S/I(G)$ over an arbitrary field $K$ is proved analytically in Proposition~\ref{prop:bridge}, as are Proposition~\ref{prop:uniqueness} and Proposition~\ref{prop:recurrences}.
+\end{itemize}
+
+\appendix
+
+\section{Self-Contained Base-Case Tables and Lean Audit Manifest}
+\label{app:verification}
+
+{\raggedright For a completely self-contained read-only referee check, Tables~\ref{tab:A3} and~\ref{tab:B3} list both the $1$-indexed vertex sets and the exact $0$-indexed bitmasks used in \texttt{CimpoeasCycleSdepth.lean} and \texttt{verify\_zero\_float.py} (where vertex $j \in [m]$ corresponds to bit $j-1$, contributing $2^{j-1}$).\par}
+
+\begin{table}[ht]
+  \centering
+  \caption{Explicit $10$-interval exact partition of $\mathcal{I}(P_7) \setminus \{A_3\}$ ($A_3 = \{1, 4, 7\}$, mask $73$), depth $3$.}
+  \label{tab:A3}
+  \begin{tabular}{rlrrr}
+    \toprule
+    \# & Interval $[F, G]$ ($1$-indexed) & $|G|$ & Mask $(F, G)$ & Size $2^{|G \setminus F|}$ \\
+    \midrule
+    1  & $[\emptyset, \{3, 5, 7\}]$     & 3 & $(0, 84)$  & 8 \\
+    2  & $[\{1\}, \{1, 4, 6\}]$         & 3 & $(1, 41)$  & 4 \\
+    3  & $[\{2\}, \{2, 5, 7\}]$         & 3 & $(2, 82)$  & 4 \\
+    4  & $[\{4\}, \{2, 4, 7\}]$         & 3 & $(8, 74)$  & 4 \\
+    5  & $[\{6\}, \{2, 4, 6\}]$         & 3 & $(32, 42)$ & 4 \\
+    6  & $[\{1, 3\}, \{1, 3, 5\}]$      & 3 & $(5, 21)$  & 2 \\
+    7  & $[\{1, 5\}, \{1, 5, 7\}]$      & 3 & $(17, 81)$ & 2 \\
+    8  & $[\{3, 6\}, \{1, 3, 6\}]$      & 3 & $(36, 37)$ & 2 \\
+    9  & $[\{1, 7\}, \{1, 3, 7\}]$      & 3 & $(65, 69)$ & 2 \\
+    10 & $[\{1, 3, 5, 7\}, \{1, 3, 5, 7\}]$ & 4 & $(85, 85)$ & 1 \\
+    \midrule
+    \multicolumn{4}{r}{Total disjoint sets covered ($F_9 - 1 = 34 - 1$):} & 33 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Explicit $11$-interval exact partition of $\mathcal{I}(P_9) \setminus \{B_3\}$ ($B_3 = \{2, 5, 8\}$, mask $146$), depth $4$.}
+  \label{tab:B3}
+  \begin{tabular}{rlrrr}
+    \toprule
+    \# & Interval $[F, G]$ ($1$-indexed) & $|G|$ & Mask $(F, G)$ & Size $2^{|G \setminus F|}$ \\
+    \midrule
+    1  & $[\emptyset, \{1, 3, 5, 7, 9\}]$ & 5 & $(0, 341)$   & 32 \\
+    2  & $[\{2\}, \{2, 4, 6, 9\}]$        & 4 & $(2, 298)$   & 8 \\
+    3  & $[\{4\}, \{1, 4, 6, 8\}]$        & 4 & $(8, 169)$   & 8 \\
+    4  & $[\{6\}, \{1, 3, 6, 8\}]$        & 4 & $(32, 165)$  & 8 \\
+    5  & $[\{8\}, \{1, 3, 5, 8\}]$        & 4 & $(128, 149)$ & 8 \\
+    6  & $[\{2, 5\}, \{2, 5, 7, 9\}]$     & 4 & $(18, 338)$  & 4 \\
+    7  & $[\{2, 7\}, \{2, 4, 7, 9\}]$     & 4 & $(66, 330)$  & 4 \\
+    8  & $[\{4, 7\}, \{1, 4, 7, 9\}]$     & 4 & $(72, 329)$  & 4 \\
+    9  & $[\{2, 8\}, \{2, 4, 6, 8\}]$     & 4 & $(130, 170)$ & 4 \\
+    10 & $[\{4, 9\}, \{1, 4, 6, 9\}]$     & 4 & $(264, 297)$ & 4 \\
+    11 & $[\{6, 9\}, \{1, 3, 6, 9\}]$     & 4 & $(288, 293)$ & 4 \\
+    \midrule
+    \multicolumn{4}{r}{Total disjoint sets covered ($F_{11} - 1 = 89 - 1$):} & 88 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Note that in Theorem~\ref{thm:B}, the two small explicit cases $k = 1, 2$ are verified in Python as:
+$B_1 = \{2\}$ on $P_3$: $[\emptyset, \{1, 3\}]$ ($1$ interval, $4$ sets, depth $2$);
+$B_2 = \{2, 5\}$ on $P_6$: $[\emptyset, \{1, 3, 5\}]$, $[\{2\}, \{2, 4, 6\}]$, $[\{4\}, \{1, 4, 6\}]$, $[\{6\}, \{1, 3, 6\}]$ ($4$ intervals, $20$ sets, depth $3$).
+
+\paragraph{Note on the $k = 3$ base partition of $C_{10}$.}
+Applying Theorem~\ref{thm:main} directly to Tables~\ref{tab:A3} and~\ref{tab:B3} produces an explicit $22$-interval exact partition of $\mathcal{I}(C_{10})$ ($123$ sets, every $|G| \ge 4$): the $11$ intervals of Table~\ref{tab:B3}, the single bridge interval $[\{2, 5, 8\}, \{2, 5, 8, 10\}]$, and the $10$ intervals of Table~\ref{tab:A3} shifted up by $+1$ and unioned with $\{10\}$.
+
+\paragraph{Complete Lean 4.36.0 audited declaration manifest (\texttt{lean/AuditAxioms.lean}).}
+{\raggedright All $25$ audited declarations in namespace \texttt{CimpoeasCycleSdepth} build with zero warnings and pass \texttt{leanchecker --fresh CimpoeasCycleSdepth}:\par}
+\begin{itemize}\raggedright
+  \item Axioms $\{\texttt{propext}\}$ only ($5$ declarations): \texttt{check\_listA3}, \texttt{check\_listB3}, \texttt{checkAllIntC7\_true}, \texttt{alt\_sum\_C7\_eq\_neg\_one}, \texttt{upper\_bound\_of\_maximal}.
+  \item Axioms $\{\texttt{propext}, \texttt{Quot.sound}\}$ only ($2$ declarations): \texttt{unionPart}, \texttt{shiftPart}.
+  \item Axioms $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$ ($18$ declarations): \texttt{cimpoeas\_conjecture\_1\_12}, \texttt{cimpoeasLower}, \texttt{cimpoeasUpper}, \texttt{theoremA}, \texttt{theoremA\_exact}, \texttt{theoremB}, \texttt{theoremB\_exact}, \texttt{stefanPath}, \texttt{partA3}, \texttt{partB3}, \texttt{small\_cycle\_n4\_no\_depth2}, \texttt{small\_cycle\_n7\_no\_depth3}, \texttt{maskSigma\_maximal}, \texttt{maskB\_shiftRight1}, \texttt{liftPart}, \texttt{isSubB\_eq\_true\_iff}, \texttt{isIndepPathB\_eq\_true\_iff}, \texttt{isIndepCycle7B\_eq\_true\_iff}.
+\end{itemize}
+None of the declarations depend on \texttt{sorryAx}, \texttt{Lean.ofReduceBool}, \texttt{Lean.trustCompiler}, or any custom axiom.
+
+\paragraph{Reproducibility commands.}
+\begin{verbatim}
+python verify_zero_float.py
+python hp_check.py
+pytest -W error
+python scripts/check_tex_parity.py
+cd lean && lake build && lake env lean --run AuditAxioms.lean
+cd lean && lake env leanchecker --fresh CimpoeasCycleSdepth
+sha256sum -c SHA256SUMS
+\end{verbatim}
+
+\begin{thebibliography}{9}
+
+\bibitem{cimpoeas2015}
+M. Cimpoea\c{s},
+\emph{On the Stanley depth of edge ideals of line and cyclic graphs},
+Romanian Journal of Mathematics and Computer Science \textbf{5}(1) (2015), 70-75.
+Preprint: \texttt{arXiv:1411.0624v6}.
+
+\bibitem{stefan2014}
+A. \c{S}tefan,
+\emph{Stanley depth of powers of the path ideal},
+preprint, \texttt{arXiv:1409.6072} (2014).
+
+\bibitem{hvz2009}
+J. Herzog, M. Vl\u{a}doiu, and X. Zheng,
+\emph{How to compute the Stanley depth of a monomial ideal},
+Journal of Algebra \textbf{322}(9) (2009), 3151-3169.
+
+\bibitem{bordianu2024}
+A. I. Bordianu and M. Cimpoea\c{s},
+\emph{On the Stanley depth and Hilbert depth of some classes of edge ideals of graphs},
+preprint, \texttt{arXiv:2411.10844} (2024).
+
+\end{thebibliography}
+
+\end{document}
