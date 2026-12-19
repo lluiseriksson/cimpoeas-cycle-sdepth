@@ -31,7 +31,8 @@ def test_ast_zero_float():
         1 for node in ast.walk(tree)
         if isinstance(node, ast.Attribute) and node.attr in ("sqrt", "log", "exp", "sin", "cos")
     )
-    assert (float_lits, float_calls, sqrt_attrs) == (0, 0, 0)
+    divs = sum(1 for node in ast.walk(tree) if isinstance(node, ast.Div))
+    assert (float_lits, float_calls, sqrt_attrs, divs) == (0, 0, 0, 0)
 
 
 def test_summary_json_invariants():

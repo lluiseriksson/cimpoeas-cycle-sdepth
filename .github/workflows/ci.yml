@@ -21,7 +21,7 @@ jobs:
       - name: Run 50-digit mpmath cross-check
         run: python hp_check.py
       - name: Run pytest suite with warnings as errors
-        run: pytest -W error
+        run: python -m pytest -W error
       - name: Check LaTeX table parity and hygiene
         run: python scripts/check_tex_parity.py
       - name: Verify SHA256SUMS

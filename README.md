@@ -26,8 +26,8 @@ Together with prior results, this classifies $\operatorname{sdepth}_S(S/J_n)$ fo
 ```bash
 python verify_zero_float.py
 python hp_check.py
-pytest -W error
+python -m pytest -W error
 python scripts/check_tex_parity.py
-cd lean && lake build && lake env lean --run AuditAxioms.lean && lake env leanchecker --fresh CimpoeasCycleSdepth
+(cd lean && lake build && lake env lean --run AuditAxioms.lean && lake env leanchecker --fresh CimpoeasCycleSdepth)
 sha256sum -c SHA256SUMS
 ```
