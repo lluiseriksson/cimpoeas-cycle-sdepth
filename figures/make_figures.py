@@ -47,59 +47,59 @@ def make_fig_decomp():
     ax1.set_title("(a) Three-piece exact partition of $\\mathcal{I}(C_{3k+1})$ ($k \\geq 3$)", pad=8, weight="bold")
 
     # Root box
-    root = mpatches.FancyBboxPatch((2.65, 4.32), 4.7, 0.78, boxstyle="round,pad=0.08,rounding_size=0.14",
+    root = mpatches.FancyBboxPatch((2.35, 4.30), 5.3, 0.78, boxstyle="round,pad=0.08,rounding_size=0.14",
                                    facecolor="#1e3a5f", edgecolor="#0f233b", linewidth=1.2)
     ax1.add_patch(root)
-    ax1.text(5.0, 4.71, "$\\mathcal{I}(C_{3k+1})$, cardinality $L_{3k+1}$", ha="center", va="center",
-             color="white", fontsize=9.8, fontweight="bold")
+    ax1.text(5.0, 4.69, "$\\mathcal{I}(C_{3k+1})$, cardinality $L_{3k+1}$", ha="center", va="center",
+             color="white", fontsize=9.2, fontweight="bold")
 
     # Branch lines
-    targets = [1.65, 5.0, 8.35]
+    targets = [1.62, 5.0, 8.38]
     for tx in targets:
-        ax1.annotate("", xy=(tx, 3.56), xytext=(5.0, 4.28),
+        ax1.annotate("", xy=(tx, 3.60), xytext=(5.0, 4.22),
                      arrowprops=dict(arrowstyle="-|>", color="#4b5563", lw=1.15))
 
     # Piece 1 box
-    p1 = mpatches.FancyBboxPatch((0.18, 2.02), 2.94, 1.48, boxstyle="round,pad=0.06,rounding_size=0.12",
+    p1 = mpatches.FancyBboxPatch((0.14, 1.92), 2.96, 1.62, boxstyle="round,pad=0.05,rounding_size=0.12",
                                  facecolor="#e8f1fa", edgecolor="#2563eb", linewidth=1.2)
     ax1.add_patch(p1)
-    ax1.text(1.65, 3.16, "Piece 1: $3k+1 \\notin S,\\, S \\neq B_k$", ha="center", va="center",
-             fontsize=8.2, fontweight="bold", color="#1e3a8a")
-    ax1.text(1.65, 2.74, "$\\mathcal{I}(P_{3k}) \\setminus \\{B_k\\}$", ha="center", va="center",
-             fontsize=8.8, color="#111827")
-    ax1.text(1.65, 2.33, "Theorem B: depth $= k+1$\n$N_B(k)$ intervals", ha="center", va="center",
-             fontsize=7.8, color="#374151")
+    ax1.text(1.62, 3.22, "Piece 1\n$3k+1 \\notin S,\\, S \\neq B_k$", ha="center", va="center",
+             fontsize=6.9, fontweight="bold", color="#1e3a8a")
+    ax1.text(1.62, 2.68, "$\\mathcal{I}(P_{3k}) \\setminus \\{B_k\\}$", ha="center", va="center",
+             fontsize=7.6, color="#111827")
+    ax1.text(1.62, 2.24, "Theorem B: depth $= k+1$\n$N_B(k)$ intervals", ha="center", va="center",
+             fontsize=6.6, color="#374151")
 
     # Piece 2 box
-    p2 = mpatches.FancyBboxPatch((3.53, 2.02), 2.94, 1.48, boxstyle="round,pad=0.06,rounding_size=0.12",
+    p2 = mpatches.FancyBboxPatch((3.52, 1.92), 2.96, 1.62, boxstyle="round,pad=0.05,rounding_size=0.12",
                                  facecolor="#fef3c7", edgecolor="#d97706", linewidth=1.2)
     ax1.add_patch(p2)
-    ax1.text(5.0, 3.16, "Piece 2: Bridge 1-cube", ha="center", va="center",
-             fontsize=8.2, fontweight="bold", color="#92400e")
-    ax1.text(5.0, 2.74, "$[B_k,\\, B_k \\cup \\{3k+1\\}]$", ha="center", va="center",
-             fontsize=8.6, color="#111827")
-    ax1.text(5.0, 2.33, "$|G| = |B_k| + 1 = k+1$\n$1$ interval ($2$ sets)", ha="center", va="center",
-             fontsize=7.8, color="#374151")
+    ax1.text(5.0, 3.22, "Piece 2\nBridge 1-cube", ha="center", va="center",
+             fontsize=6.9, fontweight="bold", color="#92400e")
+    ax1.text(5.0, 2.68, "$[B_k,\\, B_k \\cup \\{3k+1\\}]$", ha="center", va="center",
+             fontsize=7.4, color="#111827")
+    ax1.text(5.0, 2.24, "$|G| = |B_k| + 1 = k+1$\n$1$ interval ($2$ sets)", ha="center", va="center",
+             fontsize=6.6, color="#374151")
 
     # Piece 3 box
-    p3 = mpatches.FancyBboxPatch((6.88, 2.02), 2.94, 1.48, boxstyle="round,pad=0.06,rounding_size=0.12",
+    p3 = mpatches.FancyBboxPatch((6.90, 1.92), 2.96, 1.62, boxstyle="round,pad=0.05,rounding_size=0.12",
                                  facecolor="#e6f6ec", edgecolor="#15803d", linewidth=1.2)
     ax1.add_patch(p3)
-    ax1.text(8.35, 3.16, "Piece 3: $3k+1 \\in S,\\, S \\neq B_k^+$", ha="center", va="center",
-             fontsize=8.2, fontweight="bold", color="#14532d")
-    ax1.text(8.35, 2.74, "$\\{3k+1\\} \\cup (\\mathcal{I}(P_{3k-2})\\!\\setminus\\!\\{A_k\\})^{+1}$", ha="center", va="center",
-             fontsize=7.9, color="#111827")
-    ax1.text(8.35, 2.33, "Theorem A + 1: depth $= k+1$\n$N_A(k)$ intervals", ha="center", va="center",
-             fontsize=7.8, color="#374151")
+    ax1.text(8.38, 3.22, "Piece 3\n$3k+1 \\in S,\\, S \\neq B_k^+$", ha="center", va="center",
+             fontsize=6.9, fontweight="bold", color="#14532d")
+    ax1.text(8.38, 2.68, "$\\{3k+1\\} \\cup (\\mathcal{I}(P_{3k-2}){\\setminus}\\{A_k\\})^{+1}$", ha="center", va="center",
+             fontsize=6.2, color="#111827")
+    ax1.text(8.38, 2.24, "Theorem A + 1: depth $= k+1$\n$N_A(k)$ intervals", ha="center", va="center",
+             fontsize=6.6, color="#374151")
 
     # Bottom summary banner
-    bot = mpatches.FancyBboxPatch((0.55, 0.36), 8.9, 1.05, boxstyle="round,pad=0.06,rounding_size=0.12",
+    bot = mpatches.FancyBboxPatch((0.20, 0.28), 9.60, 1.18, boxstyle="round,pad=0.06,rounding_size=0.12",
                                   facecolor="#f3f4f6", edgecolor="#6b7280", linewidth=1.0)
     ax1.add_patch(bot)
-    ax1.text(5.0, 1.06, "Disjoint union over any field $K$ gives $\\operatorname{sdepth}_S(S/J_{3k+1}) \\geq k+1$.",
-             ha="center", va="center", fontsize=8.5, fontweight="bold", color="#111827")
-    ax1.text(5.0, 0.65, "Maximal independent set $\\sigma_k = \\{1,4,\\dots,3k-2,3k\\}$ of size $k+1$ gives $\\operatorname{sdepth}_S(S/J_{3k+1}) \\leq k+1$.",
-             ha="center", va="center", fontsize=7.9, color="#374151")
+    ax1.text(5.0, 1.07, "Disjoint union over any field $K$ gives $\\operatorname{sdepth}_S(S/J_{3k+1}) \\geq k+1$.",
+             ha="center", va="center", fontsize=7.4, fontweight="bold", color="#111827")
+    ax1.text(5.0, 0.62, "MIS $\\sigma_k = \\{1,4,\\dots,3k-2,3k\\}$ of size $k+1$ gives $\\operatorname{sdepth}_S(S/J_{3k+1}) \\leq k+1$.",
+             ha="center", va="center", fontsize=6.9, color="#374151")
 
     # Panel B: Complete classification of depth and sdepth of S/J_n for n = 3..16
     ns = list(range(3, 17))
@@ -171,7 +171,7 @@ def make_fig_alpha_growth():
     ax1.set_xlabel("Parameter $k$ ($n = 3k + 1$)")
     ax1.set_ylabel("$\\operatorname{sgn}(\\alpha_{k+1}) \\log_{10}(|\\alpha_{k+1}| + 1)$")
     ax1.set_xticks(ks)
-    ax1.set_ylim(-0.68, 4.15)
+    ax1.set_ylim(-0.78, 5.58)
     ax1.grid(axis="y", color="#e5e7eb", lw=0.7)
     red_patch = mpatches.Patch(color="#dc2626", label="Obstructed ($\\alpha_{k+1} = -1$: $C_4, C_7$)")
     grn_patch = mpatches.Patch(color="#15803d", label="Non-obstructed ($\\alpha_{k+1} \\geq 1$: $k \\geq 3$)")
